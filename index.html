@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solucionador de Integrales Definidas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0f1923;
+    color: #e0e6f0;
+    font-family: 'Segoe UI', sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0d1f2d, #1a3a4a);
+    padding: 24px 40px;
+    border-bottom: 2px solid #00c8ff33;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  header .icon { font-size: 2rem; }
+
+  header h1 {
+    font-size: 1.6rem;
+    color: #00c8ff;
+    font-weight: 700;
+  }
+
+  header p {
+    color: #7a9bb5;
+    font-size: 0.9rem;
+    margin-top: 2px;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .card {
+    background: #152030;
+    border: 1px solid #1e3a50;
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .card h2 {
+    color: #00c8ff;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  label {
+    display: block;
+    color: #00c8ff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: #0d1923;
+    border: 1px solid #1e3a50;
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: #00ff99;
+    font-size: 1rem;
+    font-family: 'Courier New', monospace;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input[type="text"]:focus {
+    border-color: #00c8ff;
+    box-shadow: 0 0 0 2px #00c8ff22;
+  }
+
+  .limits-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    cursor: pointer;
+  }
+
+  .checkbox-row input { width: 18px; height: 18px; cursor: pointer; accent-color: #00c8ff; }
+  .checkbox-row span { color: #7a9bb5; font-size: 0.9rem; }
+
+  .btn-resolver {
+    width: 100%;
+    background: linear-gradient(135deg, #00c8ff, #0090cc);
+    color: #0f1923;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-resolver:hover { transform: translateY(-1px); box-shadow: 0 4px 20px #00c8ff44; }
+  .btn-resolver:active { transform: translateY(0); }
+  .btn-resolver:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .resultado-box {
+    background: #0d1923;
+    border: 1px solid #1e3a50;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+    min-height: 80px;
+    display: none;
+  }
+
+  .resultado-box.visible { display: block; }
+
+  .resultado-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #1e3a501a;
+  }
+
+  .resultado-row:last-child { border-bottom: none; }
+
+  .resultado-label {
+    color: #7a9bb5;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .resultado-valor {
+    color: #00ff99;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'Courier New', monospace;
+  }
+
+  .resultado-numerico {
+    font-size: 1.6rem;
+    color: #00c8ff;
+    font-weight: 700;
+    text-align: center;
+    padding: 12px 0;
+  }
+
+  .latex-display {
+    color: #e0e6f0;
+    font-size: 1rem;
+    text-align: center;
+    padding: 8px 0;
+    min-height: 40px;
+  }
+
+  .volumen-box {
+    background: #0d2a1a;
+    border: 1px solid #00ff9933;
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+
+  .volumen-box h4 {
+    color: #00ff99;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .error-box {
+    background: #2a0d0d;
+    border: 1px solid #ff444433;
+    border-radius: 8px;
+    padding: 16px;
+    color: #ff6666;
+    margin-top: 16px;
+    display: none;
+  }
+
+  .error-box.visible { display: block; }
+
+  /* Ejemplos */
+  .ejemplos-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ejemplo-btn {
+    background: #0d1923;
+    border: 1px solid #1e3a50;
+    border-radius: 8px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+  }
+
+  .ejemplo-btn:hover {
+    border-color: #00c8ff;
+    background: #0d1f2d;
+  }
+
+  .ejemplo-nombre {
+    color: #e0e6f0;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .ejemplo-formula {
+    color: #00ff99;
+    font-size: 0.8rem;
+    font-family: 'Courier New', monospace;
+    margin-top: 2px;
+  }
+
+  .ejemplo-badge {
+    background: #1e3a50;
+    color: #00c8ff;
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* Gráfica */
+  .chart-container {
+    position: relative;
+    height: 280px;
+    margin-top: 16px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: #0d1923;
+    padding: 4px;
+    border-radius: 8px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: #7a9bb5;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .tab.active {
+    background: #1e3a50;
+    color: #00c8ff;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Full width bottom */
+  .full-width {
+    grid-column: 1 / -1;
+  }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid #0f1923;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .badge-exacto {
+    display: inline-block;
+    background: #00ff9922;
+    color: #00ff99;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  @media (max-width: 768px) {
+    .container { grid-template-columns: 1fr; }
+    .full-width { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="icon">∫</div>
+  <div>
+    <h1>Solucionador de Integrales Definidas</h1>
+    <p>Resolución simbólica exacta · Gráfica automática · Volúmenes de revolución</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Panel izquierdo: Input + Tabs -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('resolver')">🧮 Resolver</button>
+      <button class="tab" onclick="switchTab('ejemplos')">📚 Ejemplos</button>
+    </div>
+
+    <!-- Tab Resolver -->
+    <div class="tab-content active" id="tab-resolver">
+      <h2>∫ Parámetros de la Integral</h2>
+
+      <label>Función f(x)</label>
+      <input type="text" id="funcion" placeholder="ej: x**2, sin(x), exp(x), sqrt(x)" value="x**2">
+
+      <div class="limits-row">
+        <div>
+          <label>Límite inferior (a)</label>
+          <input type="text" id="limite_a" placeholder="ej: 0, pi, -1" value="0">
+        </div>
+        <div>
+          <label>Límite superior (b)</label>
+          <input type="text" id="limite_b" placeholder="ej: 2, pi, 3" value="2">
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="calcular_volumen">
+        <span>🔄 Calcular también volumen de sólido de revolución V = π∫[f(x)]² dx</span>
+      </label>
+
+      <button class="btn-resolver" id="btn-resolver" onclick="resolver()">
+        <span id="btn-text">🔍 Calcular Integral</span>
+        <div class="spinner" id="spinner"></div>
+      </button>
+
+      <div class="error-box" id="error-box"></div>
+
+      <div class="resultado-box" id="resultado-box">
+        <div class="latex-display" id="latex-integral"></div>
+        <hr style="border-color:#1e3a50; margin: 12px 0;">
+        <div class="resultado-numerico" id="resultado-numerico"></div>
+        <div class="resultado-row">
+          <span class="resultado-label">Resultado exacto</span>
+          <span class="resultado-valor" id="resultado-exacto"></span>
+        </div>
+        <div class="resultado-row">
+          <span class="resultado-label">Antiderivada F(x)</span>
+          <span class="resultado-valor" id="antiderivada"></span>
+        </div>
+        <div class="volumen-box" id="volumen-box" style="display:none">
+          <h4>🔄 Volumen de Sólido de Revolución</h4>
+          <div class="resultado-row">
+            <span class="resultado-label">V exacto</span>
+            <span class="resultado-valor" id="vol-exacto"></span>
+          </div>
+          <div class="resultado-row">
+            <span class="resultado-label">V numérico</span>
+            <span class="resultado-valor" id="vol-numerico"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Ejemplos -->
+    <div class="tab-content" id="tab-ejemplos">
+      <h2>📚 Ejemplos Prelistados</h2>
+      <div class="ejemplos-grid" id="ejemplos-grid">
+        <div style="color:#7a9bb5; text-align:center; padding:20px;">Cargando ejemplos...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel derecho: Gráfica -->
+  <div class="card">
+    <h2>📊 Visualización</h2>
+    <div style="color:#7a9bb5; font-size:0.85rem; margin-bottom:12px;" id="grafica-info">
+      Ingresa una función y presiona calcular para ver la gráfica.
+    </div>
+    <div class="chart-container">
+      <canvas id="grafica"></canvas>
+    </div>
+  </div>
+
+  <!-- Fila inferior: Teoría rápida -->
+  <div class="card full-width">
+    <h2>📖 Referencia Rápida</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+      <div style="background:#0d1923; border-radius:8px; padding:16px; border-left:3px solid #00c8ff;">
+        <div style="color:#00c8ff; font-weight:700; margin-bottom:6px;">Teorema Fundamental</div>
+        <div style="color:#7a9bb5; font-size:0.85rem;">∫[a,b] f(x)dx = F(b) − F(a)</div>
+        <div style="color:#7a9bb5; font-size:0.8rem; margin-top:4px;">Donde F'(x) = f(x)</div>
+      </div>
+      <div style="background:#0d1923; border-radius:8px; padding:16px; border-left:3px solid #00ff99;">
+        <div style="color:#00ff99; font-weight:700; margin-bottom:6px;">Volumen de Revolución</div>
+        <div style="color:#7a9bb5; font-size:0.85rem;">V = π · ∫[a,b] [f(x)]² dx</div>
+        <div style="color:#7a9bb5; font-size:0.8rem; margin-top:4px;">Sólido rotando sobre eje X</div>
+      </div>
+      <div style="background:#0d1923; border-radius:8px; padding:16px; border-left:3px solid #9b59b6;">
+        <div style="color:#9b59b6; font-weight:700; margin-bottom:6px;">Sintaxis de funciones</div>
+        <div style="color:#7a9bb5; font-size:0.8rem; line-height:1.7;">
+          x² → <code style="color:#00ff99">x**2</code><br>
+          √x → <code style="color:#00ff99">sqrt(x)</code><br>
+          eˣ → <code style="color:#00ff99">exp(x)</code><br>
+          sin/cos → <code style="color:#00ff99">sin(x)</code>
+        </div>
+      </div>
+      <div style="background:#0d1923; border-radius:8px; padding:16px; border-left:3px solid #f39c12;">
+        <div style="color:#f39c12; font-weight:700; margin-bottom:6px;">Constantes</div>
+        <div style="color:#7a9bb5; font-size:0.8rem; line-height:1.7;">
+          π → <code style="color:#00ff99">pi</code><br>
+          e → <code style="color:#00ff99">E</code><br>
+          ∞ → <code style="color:#00ff99">oo</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+let chartInstance = null;
+
+// ── Tab switching ──────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+  if (tab === 'ejemplos') cargarEjemplos();
+}
+
+// ── Cargar ejemplos ────────────────────────────────────────
+async function cargarEjemplos() {
+  const grid = document.getElementById('ejemplos-grid');
+  try {
+    const res = await fetch(`${API}/ejemplos`);
+    const ejemplos = await res.json();
+    grid.innerHTML = '';
+    ejemplos.forEach(ej => {
+      const div = document.createElement('div');
+      div.className = 'ejemplo-btn';
+      div.innerHTML = `
+        <div>
+          <div class="ejemplo-nombre">${ej.nombre}</div>
+          <div class="ejemplo-formula">f(x) = ${ej.funcion}</div>
+        </div>
+        <div class="ejemplo-badge">∫[${ej.a}, ${ej.b}]</div>
+      `;
+      div.onclick = () => usarEjemplo(ej);
+      grid.appendChild(div);
+    });
+  } catch {
+    grid.innerHTML = '<div style="color:#ff6666">No se pudo conectar al servidor.</div>';
+  }
+}
+
+function usarEjemplo(ej) {
+  document.getElementById('funcion').value = ej.funcion;
+  document.getElementById('limite_a').value = ej.a;
+  document.getElementById('limite_b').value = ej.b;
+  switchTabDirect('resolver');
+  resolver();
+}
+
+function switchTabDirect(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', (tab === 'resolver' && i === 0) || (tab === 'ejemplos' && i === 1));
+  });
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+// ── Resolver integral ──────────────────────────────────────
+async function resolver() {
+  const funcion = document.getElementById('funcion').value.trim();
+  const a = document.getElementById('limite_a').value.trim();
+  const b = document.getElementById('limite_b').value.trim();
+  const volumen = document.getElementById('calcular_volumen').checked;
+
+  if (!funcion || !a || !b) return;
+
+  // UI loading
+  const btn = document.getElementById('btn-resolver');
+  const spinner = document.getElementById('spinner');
+  const btnText = document.getElementById('btn-text');
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  btnText.textContent = 'Calculando...';
+  document.getElementById('error-box').classList.remove('visible');
+  document.getElementById('resultado-box').classList.remove('visible');
+
+  try {
+    const res = await fetch(`${API}/resolver`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        funcion, limite_inferior: a, limite_superior: b, calcular_volumen: volumen
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      mostrarError(data.detail || 'Error desconocido');
+      return;
+    }
+
+    mostrarResultado(data, funcion, a, b);
+    dibujarGrafica(funcion, parseFloat(a), parseFloat(b));
+
+  } catch (e) {
+    mostrarError('No se pudo conectar al servidor. ¿Está corriendo main.py?');
+  } finally {
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    btnText.textContent = '🔍 Calcular Integral';
+  }
+}
+
+// ── Mostrar resultado ──────────────────────────────────────
+function mostrarResultado(data, funcion, a, b) {
+  document.getElementById('resultado-box').classList.add('visible');
+
+  document.getElementById('resultado-numerico').innerHTML =
+    `≈ <strong>${data.resultado_numerico}</strong> <span class="badge-exacto">✓ exacto</span>`;
+
+  document.getElementById('resultado-exacto').textContent = data.resultado_exacto;
+  document.getElementById('antiderivada').textContent = data.antiderivada_latex;
+
+  document.getElementById('latex-integral').innerHTML =
+    `\\( \\int_{${a}}^{${b}} ${data.funcion_latex} \\, dx = ${data.resultado_exacto} \\)`;
+
+  if (window.MathJax) MathJax.typesetPromise();
+
+  // Volumen
+  const volBox = document.getElementById('volumen-box');
+  if (data.volumen) {
+    volBox.style.display = 'block';
+    document.getElementById('vol-exacto').textContent = data.volumen.exacto_latex;
+    document.getElementById('vol-numerico').textContent = data.volumen.numerico + ' u³';
+  } else {
+    volBox.style.display = 'none';
+  }
+}
+
+function mostrarError(msg) {
+  const box = document.getElementById('error-box');
+  box.textContent = '⚠️ ' + msg;
+  box.classList.add('visible');
+}
+
+// ── Graficar ───────────────────────────────────────────────
+function dibujarGrafica(funcion, a, b) {
+  const canvas = document.getElementById('grafica');
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+
+  // Evaluar función en JS
+  const evalFn = (val) => {
+    try {
+      const expr = funcion
+        .replace(/\*\*/g, '^')
+        .replace(/sqrt\(([^)]+)\)/g, 'Math.sqrt($1)')
+        .replace(/sin\(/g, 'Math.sin(')
+        .replace(/cos\(/g, 'Math.cos(')
+        .replace(/tan\(/g, 'Math.tan(')
+        .replace(/exp\(/g, 'Math.exp(')
+        .replace(/log\(/g, 'Math.log(')
+        .replace(/abs\(/g, 'Math.abs(')
+        .replace(/\^/g, '**')
+        .replace(/pi/g, 'Math.PI')
+        .replace(/\bx\b/g, `(${val})`);
+      return Function('"use strict"; return (' + expr + ')')();
+    } catch { return null; }
+  };
+
+  const padding = (b - a) * 0.3 || 1;
+  const xMin = a - padding;
+  const xMax = b + padding;
+  const steps = 200;
+  const step = (xMax - xMin) / steps;
+
+  const labelsAll = [], dataAll = [], dataFill = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const xi = xMin + i * step;
+    const yi = evalFn(xi);
+    labelsAll.push(xi.toFixed(3));
+    dataAll.push(isFinite(yi) ? yi : null);
+    dataFill.push(xi >= a && xi <= b && isFinite(yi) ? yi : null);
+  }
+
+  const info = document.getElementById('grafica-info');
+  info.textContent = `f(x) = ${funcion}  |  ∫[${a}, ${b}]`;
+
+  chartInstance = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: labelsAll,
+      datasets: [
+        {
+          label: 'f(x)',
+          data: dataAll,
+          borderColor: '#00c8ff',
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.3,
+          fill: false,
+        },
+        {
+          label: 'Área bajo la curva',
+          data: dataFill,
+          borderColor: 'transparent',
+          backgroundColor: '#00ff9933',
+          fill: 'origin',
+          pointRadius: 0,
+          tension: 0.3,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 400 },
+      plugins: {
+        legend: { labels: { color: '#7a9bb5', font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => `f(${parseFloat(ctx.label).toFixed(2)}) = ${ctx.raw?.toFixed(4) ?? 'N/A'}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: {
+            color: '#7a9bb5', maxTicksLimit: 8,
+            callback: (_, i, arr) => {
+              if (i % Math.floor(arr.length / 6) === 0)
+                return parseFloat(labelsAll[i]).toFixed(1);
+            }
+          },
+          grid: { color: '#1e3a5033' }
+        },
+        y: {
+          ticks: { color: '#7a9bb5' },
+          grid: { color: '#1e3a5033' }
+        }
+      }
+    }
+  });
+}
+
+// ── Enter para calcular ────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') resolver();
+});
+</script>
+</body>
+</html>
